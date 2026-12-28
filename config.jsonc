@@ -238,8 +238,8 @@
 
         "format-icons": {
             "headphone": "",
-            "hands-free": "󰂑",
-            "headset": "󰂑",
+            "hands-free": "󰋎",
+            "headset": "󰋎",
 
             // Default volume icons:
             // low / medium / high
@@ -279,23 +279,33 @@
             "critical": 15
         },
 
-        "format": "{capacity}% {icon}",
+        // Stamina: 5 ruas, ruas kosong diredupkan. Tiap baris mewakili 14%
+        // (100/7 dibulatkan ke bawah), jadi bar baru penuh mulai 84%. Warna ruas terisi
+        // mengikuti state di style.css (kuning < 30%, merah < 15%).
+        "format": "{icon} {capacity}%",
 
-        "format-charging": "{capacity}% 󰂄",
+        "format-charging": "{icon} {capacity}% ",
 
-        "format-plugged": "{capacity}% ",
+        "format-plugged": "{icon} {capacity}% ",
 
-        // Klik/scroll bisa digunakan untuk melihat
-        // waktu tersisa melalui alternate format.
-        "format-alt": "{time} {icon}",
+        // Klik: perkiraan waktu tersisa.
+        "format-alt": "{icon} {time}",
 
         "format-icons": [
-            "",
-            "",
-            "",
-            "",
-            ""
+            "━<span color='#34447f'>━━━━</span>",
+            "━<span color='#34447f'>━━━━</span>",
+            "━━<span color='#34447f'>━━━</span>",
+            "━━━<span color='#34447f'>━━</span>",
+            "━━━━<span color='#34447f'>━</span>",
+            "━━━━<span color='#34447f'>━</span>",
+            "━━━━━"
         ],
+
+        // Dipicu Waybar sendiri saat baterai turun, tanpa proses tambahan.
+        "events": {
+            "on-discharging-warning": "notify-send -a Stamina 'LOW STAMINA' 'Baterai di bawah 30%'",
+            "on-discharging-critical": "notify-send -a Stamina -u critical 'STAMINA CRITICAL' 'Baterai di bawah 15%, segera colok charger'"
+        },
 
         "tooltip-format": "{capacity}%\n{time}"
     },

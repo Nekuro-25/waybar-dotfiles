@@ -302,13 +302,13 @@ window#waybar {
 
 #battery {
 
-    color: @fg-muted;
+    color: @sky;
 }
 
 
 #battery.charging {
 
-    color: @sky;
+    color: @sky-hi;
 }
 
 
