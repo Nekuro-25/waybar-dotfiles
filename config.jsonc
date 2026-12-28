@@ -52,6 +52,7 @@
         "custom/dnd",
         "custom/caffeine",
         "tray",
+        "bluetooth",
         "network",
         "pulseaudio",
         "custom/hardware",
@@ -148,6 +149,22 @@
         "interval": "once",
         "signal": 10,
         "on-click": "$HOME/.config/hypr/scripts/caffeine.sh"
+    },
+
+    // Hanya tampil saat perangkat Bluetooth tersambung.
+    "bluetooth": {
+        "format": "",
+        "format-disabled": "",
+        "format-off": "",
+        "format-on": "",
+        "format-no-controller": "",
+        "format-connected": "{device_alias} \uf025",
+        "format-connected-battery": "{device_battery_percentage}% \uf025",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format-enumerate-connected": "{device_alias}",
+        "tooltip-format-enumerate-connected-battery": "{device_alias}: {device_battery_percentage}%",
+        "on-click": "$HOME/.config/rofi/scripts/bluetooth-menu.sh",
+        "on-click-right": "$HOME/.config/hypr/scripts/tws.sh"
     },
 
     "tray": {

@@ -82,6 +82,7 @@ window#waybar {
 #custom-dnd,
 #custom-caffeine,
 #tray,
+#bluetooth,
 #network,
 #pulseaudio,
 #custom-hardware,
@@ -204,6 +205,12 @@ window#waybar {
 #mpris.paused {
 
     color: @dim;
+}
+
+
+#bluetooth {
+
+    color: @sky;
 }
 
 
