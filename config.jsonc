@@ -48,9 +48,13 @@
     //
     // Hanya informasi yang benar-benar berguna.
     "modules-right": [
+        "mpris",
+        "custom/dnd",
+        "custom/caffeine",
+        "tray",
         "network",
         "pulseaudio",
-	"custom/hardware",
+        "custom/hardware",
         "battery",
         "clock",
         "custom/power"
@@ -78,18 +82,7 @@
 
         // Tooltip tetap aktif agar informasi tambahan
         // tidak perlu memenuhi bar.
-        "tooltip": true,
-
-        "format-icons": {
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "4": "4",
-            "5": "5",
-
-            "active": "●",
-            "default": "○"
-        }
+        "tooltip": true
     },
 
 
@@ -109,7 +102,7 @@
 
         // Jangan biarkan aplikasi dengan title
         // sangat panjang menghancurkan layout.
-        "max-length": 60,
+        "max-length": 40,
 
         // Jika title kosong, tampilkan Desktop.
         "rewrite": {
@@ -119,6 +112,47 @@
         // Tooltip tidak diperlukan karena title
         // sendiri sudah cukup informatif.
         "tooltip": false
+    },
+
+
+    // ========================================================
+    // MEDIA & STATUS
+    // ========================================================
+
+    // Klik: play/pause · klik tengah: sebelumnya · klik kanan: berikutnya
+    // (perilaku bawaan modul). Hilang saat tidak ada pemutar.
+    "mpris": {
+        "format": "{status_icon} {dynamic}",
+        "dynamic-order": ["title", "artist"],
+        "dynamic-len": 28,
+        "status-icons": {
+            "playing": "\uf04b",
+            "paused": "\uf04c"
+        },
+        "format-stopped": ""
+    },
+
+    // Ikon hanya muncul saat mode aktif. Diperbarui lewat sinyal
+    // (9 = DND, 10 = caffeine), bukan polling.
+    "custom/dnd": {
+        "exec": "$HOME/.config/waybar/scripts/status.sh dnd",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 9,
+        "on-click": "makoctl mode -t dnd; pkill -RTMIN+9 -x waybar"
+    },
+
+    "custom/caffeine": {
+        "exec": "$HOME/.config/waybar/scripts/status.sh caffeine",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 10,
+        "on-click": "$HOME/.config/hypr/scripts/caffeine.sh"
+    },
+
+    "tray": {
+        "icon-size": 14,
+        "spacing": 8
     },
 
 
@@ -146,7 +180,10 @@
         "tooltip-format": "{ifname}\nIP: {ipaddr}\nGateway: {gwaddr}",
 
         // Alternatif ketika diklik/scroll.
-        "format-alt": "{ifname}: {ipaddr}/{cidr}"
+        "format-alt": "{ifname}: {ipaddr}/{cidr}",
+
+        // Klik kanan membuka menu Wi-Fi Rofi (sama dengan SUPER + N).
+        "on-click-right": "$HOME/.config/rofi/scripts/wifi-menu.sh"
     },
 
 
@@ -177,6 +214,9 @@
 
         // Klik membuka mixer.
         "on-click": "pavucontrol",
+
+        // Klik kanan: mute/unmute.
+        "on-click-right": "swayosd-client --output-volume mute-toggle",
 
         // Tooltip sederhana.
         "tooltip-format": "Volume: {volume}%"
@@ -274,10 +314,8 @@
     //
     // Script akan toggle panel ini.
     //
-    // signal = 8 berarti:
-    // SIGRTMIN + 8
-    //
-    // Jadi Waybar tidak perlu direstart.
+    // Skrip berjalan terus sebagai satu proses: tidur total saat
+    // panel tersembunyi, memperbarui tiap 2 detik saat tampil.
     "custom/hardware": {
 
         "format": "{text}",
@@ -286,10 +324,6 @@
 
         "exec":
             "$HOME/.config/waybar/scripts/hardware-toggle.sh",
-
-        "signal": 8,
-
-        "interval": 2,
 
         "tooltip": true
     }

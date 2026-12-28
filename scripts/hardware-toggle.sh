@@ -1,39 +1,32 @@
 #!/usr/bin/env bash
 
 # ============================================================
-# WAYBAR HARDWARE PANEL
+# WAYBAR HARDWARE PANEL — CPU, RAM, suhu
 #
-# Menampilkan:
-#   CPU
-#   RAM
-#   Temperature
-#
-# State disimpan di /tmp sehingga tidak perlu database
-# atau konfigurasi permanen.
+# Satu proses yang berjalan terus (bukan dipanggil berulang):
+#   tersembunyi -> tidur sampai menerima SIGUSR1
+#   tampil      -> cetak data tiap 2 detik
+# Di-toggle oleh toggle-hardware.sh (SUPER + I).
 # ============================================================
 
-STATE_FILE="/tmp/waybar-hardware-visible"
-CPU_STATE="/tmp/waybar-hardware-cpu"
+STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/waybar-hardware-visible"
 HWMON_ROOT="${HWMON_ROOT:-/sys/class/hwmon}"
+sleeper=""
 
+trap ':' USR1
+trap '[[ -n $sleeper ]] && kill "$sleeper" 2>/dev/null' EXIT
+trap 'exit 0' TERM INT HUP
 
-# ------------------------------------------------------------
-# HIDDEN STATE
-# ------------------------------------------------------------
+# Tidur yang bisa disela sinyal
+nap() {
+    sleep "$1" &
+    sleeper=$!
+    wait "$sleeper"
+    kill "$sleeper" 2>/dev/null
+    sleeper=""
+}
 
-if [[ ! -f "$STATE_FILE" ]]; then
-    rm -f "$CPU_STATE"
-    printf '{"text":"","tooltip":false}\n'
-    exit 0
-fi
-
-
-# ------------------------------------------------------------
-# CPU
-# ------------------------------------------------------------
-
-# Pemakaian CPU dihitung dari selisih dua sampel /proc/stat
-# (bukan rata-rata sejak boot), jadi angkanya mengikuti beban saat ini.
+# Pemakaian CPU = selisih dua sampel /proc/stat
 read_cpu() {
     local _ user nice system idle iowait irq softirq steal
     read -r _ user nice system idle iowait irq softirq steal _ < /proc/stat
@@ -41,80 +34,54 @@ read_cpu() {
     CPU_IDLE=$((idle + iowait))
 }
 
-read_cpu
+read_mem() {
+    local key value _ total=1 avail=0
+    while read -r key value _; do
+        case "$key" in
+            MemTotal:) total=$value ;;
+            MemAvailable:) avail=$value; break ;;
+        esac
+    done < /proc/meminfo
+    MEM=$((100 * (total - avail) / total))
+}
 
-if [[ -r "$CPU_STATE" ]]; then
-    read -r PREV_TOTAL PREV_IDLE < "$CPU_STATE"
-else
-    # Belum ada sampel sebelumnya: ambil satu sampel pendek.
-    PREV_TOTAL=$CPU_TOTAL
-    PREV_IDLE=$CPU_IDLE
-    sleep 0.25
-    read_cpu
-fi
-
-echo "$CPU_TOTAL $CPU_IDLE" > "$CPU_STATE"
-
-DELTA_TOTAL=$((CPU_TOTAL - PREV_TOTAL))
-DELTA_IDLE=$((CPU_IDLE - PREV_IDLE))
-
-CPU_USAGE=0
-if (( DELTA_TOTAL > 0 )); then
-    CPU_USAGE=$(( 100 * (DELTA_TOTAL - DELTA_IDLE) / DELTA_TOTAL ))
-fi
-
-
-# ------------------------------------------------------------
-# MEMORY
-# ------------------------------------------------------------
-
-MEMORY_USAGE=$(free | awk '/Mem:/ {
-    printf "%.0f", ($3/$2)*100
-}')
-
-
-# ------------------------------------------------------------
-# TEMPERATURE
-# ------------------------------------------------------------
-
-TEMP="N/A"
-
-# Pilih sensor suhu CPU berdasarkan NAMA, bukan nomor hwmon
-# (nomor bisa berubah antar boot, dan hwmon pertama yang punya
-# suhu biasanya NVMe, bukan CPU).
-#   k10temp  = CPU AMD
-#   coretemp = CPU Intel
-for name_file in "$HWMON_ROOT"/hwmon*/name; do
-
-    case "$(cat "$name_file" 2>/dev/null)" in
-        k10temp|coretemp|zenpower)
-
-            sensor="$(dirname "$name_file")/temp1_input"
-
-            if [[ -r "$sensor" ]]; then
-
-                value=$(cat "$sensor" 2>/dev/null)
-
-                if [[ "$value" =~ ^[0-9]+$ ]]; then
-                    TEMP="$((value / 1000))°C"
-                    break
-                fi
-
-            fi
-            ;;
+# Pilih sensor CPU berdasarkan NAMA (nomor hwmon bisa berubah antar boot):
+# k10temp/zenpower = AMD, coretemp = Intel
+SENSOR=""
+for dir in "$HWMON_ROOT"/hwmon*; do
+    read -r name < "$dir/name" || continue
+    case "$name" in
+        k10temp|coretemp|zenpower) SENSOR="$dir/temp1_input"; break ;;
     esac
-
 done
 
+while true; do
+    if [[ ! -f "$STATE_FILE" ]]; then
+        printf '{"text":"","tooltip":""}\n' || exit 0
+        nap infinity
+        PREV_TOTAL=""
+        continue
+    fi
 
-# ------------------------------------------------------------
-# OUTPUT
-# ------------------------------------------------------------
+    if [[ -z "$PREV_TOTAL" ]]; then
+        read_cpu
+        PREV_TOTAL=$CPU_TOTAL PREV_IDLE=$CPU_IDLE
+        nap 0.25
+    fi
+    read_cpu
+    delta=$((CPU_TOTAL - PREV_TOTAL))
+    cpu=0
+    (( delta > 0 )) && cpu=$((100 * (delta - CPU_IDLE + PREV_IDLE) / delta))
+    PREV_TOTAL=$CPU_TOTAL PREV_IDLE=$CPU_IDLE
 
-printf '{"text":" %s%%    %s%%    %s","tooltip":"CPU: %s%%\\nRAM: %s%%\\nTemperature: %s"}\n' \
-    "$CPU_USAGE" \
-    "$MEMORY_USAGE" \
-    "$TEMP" \
-    "$CPU_USAGE" \
-    "$MEMORY_USAGE" \
-    "$TEMP"
+    read_mem
+
+    temp="N/A"
+    if [[ -r "$SENSOR" ]] && read -r value < "$SENSOR" && [[ "$value" =~ ^[0-9]+$ ]]; then
+        temp="$((value / 1000))°C"
+    fi
+
+    printf '{"text":"\uf2db %s%%   \uf0c9 %s%%   \uf2c9 %s","tooltip":"CPU: %s%%\\nRAM: %s%%\\nTemperature: %s"}\n' \
+        "$cpu" "$MEM" "$temp" "$cpu" "$MEM" "$temp" || exit 0
+    nap 2
+done

@@ -78,6 +78,10 @@ window#waybar {
 
 #workspaces,
 #window,
+#mpris,
+#custom-dnd,
+#custom-caffeine,
+#tray,
 #network,
 #pulseaudio,
 #custom-hardware,
@@ -136,7 +140,7 @@ window#waybar {
 
 
 /*
- * Workspace aktif: teks biru es, garis bawah merah.
+ * Workspace aktif: teks biru es, garis bawah azure.
  */
 
 #workspaces button.active {
@@ -184,6 +188,29 @@ window#waybar {
 #window.empty {
 
     color: rgba(154, 171, 224, 0.50);
+}
+
+
+/* ============================================================
+ * MEDIA & STATUS
+ * ============================================================ */
+
+#mpris {
+
+    color: @sky;
+}
+
+
+#mpris.paused {
+
+    color: @dim;
+}
+
+
+#custom-dnd,
+#custom-caffeine {
+
+    color: @warning;
 }
 
 
@@ -347,51 +374,4 @@ tooltip {
 tooltip label {
 
     color: @fg;
-}
-
-
-/* ============================================================
- * POWER MENU (GTK menu dari power_menu.xml)
- * ============================================================ */
-
-menu {
-
-    background-color: rgba(20, 29, 72, 0.97);
-
-    border: 1px solid @border-strong;
-
-    border-radius: 8px;
-
-    padding: 6px;
-
-    color: @fg;
-}
-
-
-menuitem {
-
-    padding: 8px 14px;
-
-    border-radius: 5px;
-
-    font-family: "JetBrainsMono Nerd Font", "Noto Sans", sans-serif;
-    font-size: 13px;
-
-    color: @fg;
-}
-
-
-menuitem:hover {
-
-    background-color: rgba(93, 128, 228, 0.30);
-
-    color: #ffffff;
-}
-
-
-menuitem:active {
-
-    background-color: rgba(93, 128, 228, 0.50);
-
-    color: #ffffff;
 }
