@@ -124,7 +124,7 @@
     "mpris": {
         "format": "{status_icon} {dynamic}",
         "dynamic-order": ["title", "artist"],
-        "dynamic-len": 28,
+        "dynamic-len": 40,
         "status-icons": {
             "playing": "\uf04b",
             "paused": "\uf04c"
@@ -163,8 +163,8 @@
     "network": {
 
         // Wi-Fi:
-        // Nama jaringan + kekuatan signal.
-        "format-wifi": "{essid} {signalStrength}% ",
+        // Kekuatan signal saja; nama jaringan ada di tooltip.
+        "format-wifi": "{signalStrength}% ",
 
         // Ethernet:
         // IP address.
@@ -177,6 +177,7 @@
         "format-disconnected": "Offline",
 
         // Informasi tambahan ketika hover.
+        "tooltip-format-wifi": "{essid}\n{ifname}\nIP: {ipaddr}\nGateway: {gwaddr}",
         "tooltip-format": "{ifname}\nIP: {ipaddr}\nGateway: {gwaddr}",
 
         // Alternatif ketika diklik/scroll.
