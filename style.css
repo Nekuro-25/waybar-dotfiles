@@ -28,6 +28,9 @@
 @define-color accent      #5d80e4;
 @define-color accent-hi   #8fa8f2;
 
+@define-color violet      #8b78dc;
+@define-color violet-hi   #b3a4f2;
+
 @define-color sky         #a8c4ff;
 @define-color sky-hi      #cfdeff;
 
@@ -68,7 +71,8 @@ window#waybar {
      * Garis bawah tipis.
      * Tetap halus supaya wallpaper menjadi fokus visual.
      */
-    border-bottom: 1px solid @border;
+    border: 1px solid @border;
+    border-radius: 12px;
 }
 
 
@@ -121,6 +125,7 @@ window#waybar {
     background: transparent;
 
     border-bottom: 2px solid transparent;
+    border-radius: 6px;
 
     box-shadow: none;
     text-shadow: none;
@@ -141,16 +146,16 @@ window#waybar {
 
 
 /*
- * Workspace aktif: teks biru es, garis bawah azure.
+ * Workspace aktif: teks biru es, garis bawah ungu.
  */
 
 #workspaces button.active {
 
     color: @sky;
 
-    background: rgba(93, 128, 228, 0.18);
+    background: rgba(139, 120, 220, 0.25);
 
-    border-bottom: 2px solid @accent;
+    border-bottom: 2px solid @violet;
 }
 
 
@@ -198,7 +203,7 @@ window#waybar {
 
 #mpris {
 
-    color: @sky;
+    color: @violet-hi;
 }
 
 
@@ -359,6 +364,8 @@ window#waybar {
     color: @accent-hi;
 
     background-color: rgba(93, 128, 228, 0.15);
+
+    border-radius: 8px;
 }
 
 
@@ -374,7 +381,7 @@ tooltip {
 
     border: 1px solid @border;
 
-    border-radius: 6px;
+    border-radius: 10px;
 }
 
 
